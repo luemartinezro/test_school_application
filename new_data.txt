@@ -1,0 +1,94 @@
+# Ejecutar todo directamente sin archivo
+sudo -u postgres psql -d school_portal << 'EOF'
+-- Insertar nuevos datos en las tablas dimensiones
+
+-- 1. Nuevas escuelas
+INSERT INTO dim_school (school_name, school_type) VALUES 
+('Washington High School', 'Public'),
+('Jefferson Middle School', 'Public'),
+('Madison Elementary', 'Public');
+
+-- 2. Nuevos profesores
+INSERT INTO dim_teacher (first_name, last_name, subject_specialization, hire_date) VALUES 
+('Roberto', 'Gómez', 'History', '2022-09-01'),
+('Isabel', 'Fernández', 'Physics', '2021-11-15'),
+('Miguel', 'Santos', 'Chemistry', '2023-03-10'),
+('Carmen', 'Vargas', 'Art', '2020-08-20'),
+('David', 'Ortega', 'Physical Education', '2022-01-30');
+
+-- 3. Nuevos cursos
+INSERT INTO dim_course (course_name, course_code, subject_area, grade_level) VALUES 
+('World History', 'HIS401', 'History', '11th'),
+('Physics I', 'PHY501', 'Science', '11th'),
+('Chemistry I', 'CHE501', 'Science', '11th'),
+('Art Fundamentals', 'ART201', 'Arts', '10th'),
+('Physical Education', 'PED101', 'Sports', '10th');
+
+-- 4. Nuevos estudiantes
+INSERT INTO dim_student (first_name, last_name, grade_level, enrollment_date, status) VALUES 
+('Luis', 'Ramírez', '11th', '2023-08-15', 'active'),
+('Elena', 'Castro', '11th', '2023-08-15', 'active'),
+('Diego', 'Morales', '10th', '2024-01-10', 'active'),
+('Paula', 'Rojas', '10th', '2024-01-10', 'active'),
+('Andrés', 'Silva', '11th', '2022-08-20', 'active'),
+('Camila', 'Peña', '11th', '2022-08-20', 'active'),
+('Javier', 'Luna', '10th', '2023-08-15', 'active'),
+('Valeria', 'Herrera', '10th', '2023-08-15', 'active'),
+('Ricardo', 'Mendoza', '11th', '2022-08-20', 'active'),
+('Gabriela', 'Cordero', '11th', '2022-08-20', 'active');
+
+-- 5. Nuevas fechas
+INSERT INTO dim_date (full_date, academic_year, month, quarter) VALUES 
+('2024-01-22', '2023-2024', 'January', 'Q1'),
+('2024-01-23', '2023-2024', 'January', 'Q1'),
+('2024-01-24', '2023-2024', 'January', 'Q1'),
+('2024-01-25', '2023-2024', 'January', 'Q1'),
+('2024-01-26', '2023-2024', 'January', 'Q1'),
+('2024-01-29', '2023-2024', 'January', 'Q1'),
+('2024-01-30', '2023-2024', 'January', 'Q1'),
+('2024-01-31', '2023-2024', 'January', 'Q1'),
+('2024-02-01', '2023-2024', 'February', 'Q2'),
+('2024-02-02', '2023-2024', 'February', 'Q2');
+
+-- 6. Nuevos datos de rendimiento académico (10 registros)
+INSERT INTO fact_academic_performance (student_id, teacher_id, course_id, school_id, date_id, grade_value, assignment_type, submission_date, attendance_status) VALUES 
+(6, 4, 4, 3, 6, 88.0, 'homework', '2024-01-22', 'present'),
+(7, 4, 4, 3, 6, 92.5, 'homework', '2024-01-22', 'present'),
+(8, 5, 5, 3, 7, 85.0, 'quiz', '2024-01-23', 'present'),
+(9, 5, 5, 3, 7, 79.5, 'quiz', '2024-01-23', 'present'),
+(10, 6, 6, 1, 8, 91.0, 'exam', '2024-01-24', 'present'),
+(11, 6, 6, 1, 8, 87.0, 'exam', '2024-01-24', 'present'),
+(12, 7, 7, 2, 9, 94.5, 'project', '2024-01-25', 'present'),
+(13, 7, 7, 2, 9, 83.0, 'project', '2024-01-25', 'present'),
+(14, 8, 8, 1, 10, 89.5, 'homework', '2024-01-26', 'present'),
+(15, 8, 8, 1, 10, 96.0, 'homework', '2024-01-26', 'present');
+
+-- 7. Nuevos datos de uso de plataforma (10 registros)
+INSERT INTO fact_platform_usage (user_id, school_id, date_id, session_duration_minutes, files_uploaded_count, login_count, pages_visited) VALUES 
+(6, 3, 6, 35, 1, 2, 12),
+(7, 3, 6, 48, 2, 3, 18),
+(8, 3, 7, 52, 0, 1, 8),
+(9, 3, 7, 67, 3, 4, 22),
+(10, 1, 8, 41, 1, 2, 15),
+(11, 1, 8, 73, 2, 3, 19),
+(12, 2, 9, 29, 0, 1, 9),
+(13, 2, 9, 58, 1, 2, 16),
+(14, 1, 10, 44, 2, 3, 14),
+(15, 1, 10, 61, 1, 2, 17);
+
+-- Datos adicionales para enriquecer el dashboard (5 registros más)
+INSERT INTO fact_academic_performance (student_id, teacher_id, course_id, school_id, date_id, grade_value, assignment_type, submission_date, attendance_status) VALUES 
+(6, 4, 4, 3, 11, 76.5, 'quiz', '2024-01-29', 'absent'),
+(7, 4, 4, 3, 11, 89.0, 'quiz', '2024-01-29', 'present'),
+(8, 5, 5, 3, 12, 93.5, 'exam', '2024-01-30', 'present'),
+(9, 5, 5, 3, 12, 81.0, 'exam', '2024-01-30', 'present'),
+(10, 6, 6, 1, 13, 95.0, 'project', '2024-01-31', 'present');
+
+-- Más datos de uso de plataforma
+INSERT INTO fact_platform_usage (user_id, school_id, date_id, session_duration_minutes, files_uploaded_count, login_count, pages_visited) VALUES 
+(6, 3, 11, 42, 1, 2, 13),
+(7, 3, 11, 55, 2, 3, 20),
+(8, 3, 12, 38, 0, 1, 10),
+(9, 3, 12, 70, 3, 4, 24),
+(10, 1, 13, 46, 1, 2, 16);
+EOF
